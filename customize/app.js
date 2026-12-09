@@ -786,6 +786,12 @@ function openToolWorkspace(toolName) {
   window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
+// Allow Media Downloader to open the requested workspace directly.
+const requestedTool = new URLSearchParams(window.location.search).get("tool");
+if (["video", "pdf", "random"].includes(requestedTool)) {
+  openToolWorkspace(requestedTool);
+}
+
 document.querySelectorAll("[data-open-tool]").forEach((button) => {
   button.addEventListener("click", () => openToolWorkspace(button.dataset.openTool));
 });
