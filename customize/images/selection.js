@@ -11,7 +11,7 @@
   const $=id=>document.getElementById(id);
   const EXPORT_ZIP_THRESHOLD=100;
   const state={items:[],selected:new Set(),page:0,pageSize:48,query:"",busy:false};
-  const setStatus=(message,type)=>{const el=$("statusLine");el.textContent=message;el.dataset.state=type||""};
+  const setStatus=(message,type)=>{const el=$("statusLine");el.textContent=message;el.dataset.state=type||"";if(type==="success"||type==="error")window.ClassVerseFeedback?.toast(message,type)};
   const bytes=n=>{if(!n)return"0 B";const u=["B","KB","MB","GB"];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),3);return(n/1024**i).toFixed(i?1:0)+" "+u[i]};
   const cleanName=s=>String(s||"").replace(/[\\/:*?"<>|]+/g,"_").slice(0,180);
   const sourceBaseName=fileName=>{const name=String(fileName||"");const dot=name.lastIndexOf(".");return cleanName(dot>0?name.slice(0,dot):name)||"converted-image"};
@@ -123,6 +123,7 @@
     }
     const file=incoming[0];if(mode==="video"&&!file.type.startsWith("video/")&&!file.name.toLowerCase().endsWith(".mp4")){setStatus("กรุณาเลือกไฟล์วิดีโอ MP4","error");return}
     if(mode==="pdf"&&file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){setStatus("กรุณาเลือกไฟล์ PDF","error");return}
+    if(state.items.length && !(await window.ClassVerseFeedback?.confirm({title:"แทนที่รายการภาพเดิม?",message:"รายการภาพที่มีอยู่จะถูกแทนที่ด้วยผลลัพธ์จากไฟล์ใหม่ ต้องการดำเนินการต่อหรือไม่",confirmText:"ดำเนินการต่อ",danger:true}))){window.ClassVerseFeedback?.toast("ยกเลิกการทำรายการแล้ว","info");return}
     state.busy=true;updateControls();clearItems();render();setStatus("กำลังเตรียมไฟล์…","working");
     try{if(mode==="video")await processVideo(file);else await processPdf(file);setStatus("แปลงสำเร็จ · ได้ภาพ "+state.items.length.toLocaleString("th-TH")+" รายการ","success");}
     catch(error){setStatus(error.message||"ไม่สามารถแปลงไฟล์ได้","error")}
@@ -173,7 +174,7 @@
   }
   $("sourceFiles").addEventListener("change",event=>{const files=event.target.files;handleFiles(files);event.target.value="";});
   $("selectAll").addEventListener("click",()=>{state.items.forEach((_,index)=>state.selected.add(index));render();setStatus("เลือกภาพทั้งหมดในรายการแล้ว","success")});
-  $("clearAll").addEventListener("click",()=>{state.selected.clear();render();setStatus("ยกเลิกการเลือกทั้งหมดแล้ว","success")});
+  $("clearAll").addEventListener("click",async()=>{if(!state.selected.size)return;if(!(await window.ClassVerseFeedback?.confirm({title:"ยกเลิกการเลือกภาพทั้งหมด?",message:"ภาพทั้งหมดจะถูกนำออกจากชุดดาวน์โหลด แต่ยังคงอยู่ในรายการ คุณสามารถย้อนกลับได้จาก Snackbar",confirmText:"ยกเลิกการเลือก",danger:true})){window.ClassVerseFeedback?.toast("ยกเลิกการทำรายการแล้ว","info");return}const previous=new Set(state.selected);state.selected.clear();render();setStatus("ยกเลิกการเลือกทั้งหมดแล้ว","success");window.ClassVerseFeedback?.snackbar("ยกเลิกการเลือกภาพทั้งหมดแล้ว",()=>{state.selected=previous;render()})});
   $("exportZip").addEventListener("click",exportZip);
   $("exportFiles").addEventListener("click",exportFiles);
   $("searchInput").addEventListener("input",event=>{state.query=event.target.value;state.page=0;render()});
