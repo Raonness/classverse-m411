@@ -1,6 +1,6 @@
 "use strict";
 (() => {
- const script=document.currentScript, root=new URL("../../",script.src), area=new URL("customize/",root), login=new URL("login.html",area);
+ const script=document.currentScript, root=new URL("../",script.src), area=new URL("customize/",root), login=new URL("login.html",area);
  if(location.pathname===login.pathname)return;
  document.documentElement.classList.add("workshop-auth-pending");
  const redirect=()=>{login.searchParams.set("returnTo",location.pathname+location.search+location.hash);location.replace(login.href)};
@@ -24,7 +24,12 @@
    const {data,error}=await client.auth.getSession();if(error)throw error;
    if(!data.session){redirect();return}
    const {error:adminError}=await client.rpc("seatmap_admin_requests");
-   if(adminError){gate("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล","พื้นที่ปรับแต่งเปิดให้เฉพาะบัญชีที่ได้รับสิทธิ์ Admin เท่านั้น หากใช้บัญชีผิด สามารถออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีผู้ดูแลได้",true);return}
+   if(adminError){
+    if(/admin only|permission denied|not authorized|42501/i.test(String(adminError.message||""))){
+     gate("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล","พื้นที่ปรับแต่งเปิดให้เฉพาะบัญชีที่ได้รับสิทธิ์ Admin เท่านั้น หากใช้บัญชีผิด สามารถออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีผู้ดูแลได้",true);return;
+    }
+    throw adminError;
+   }
    document.documentElement.classList.remove("workshop-auth-pending");document.documentElement.classList.add("workshop-auth-ready");
    client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")redirect()});
   }catch(err){console.error("Workshop auth check failed",err);gate("เชื่อมต่อระบบสิทธิ์ไม่สำเร็จ","ไม่สามารถตรวจสอบบัญชีผู้ดูแลกับฐานข้อมูลได้ โปรดลองอีกครั้งเมื่อระบบกลับมาออนไลน์",false)}
