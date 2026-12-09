@@ -1,6 +1,6 @@
 "use strict";
 (() => {
- const script=document.currentScript, root=new URL("../",script.src), area=new URL("customize/",root), login=new URL("login.html",area);
+ const script=document.currentScript, root=new URL("../../",script.src), area=new URL("customize/",root), login=new URL("login.html",area);
  if(location.pathname===login.pathname)return;
  document.documentElement.classList.add("workshop-auth-pending");
  const redirect=()=>{login.searchParams.set("returnTo",location.pathname+location.search+location.hash);location.replace(login.href)};
