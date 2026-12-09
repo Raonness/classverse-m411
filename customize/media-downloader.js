@@ -3,11 +3,11 @@
  const $=id=>document.getElementById(id);
  const form=$("mediaForm"), input=$("mediaUrl"), button=$("inspectButton");
  const platforms=[
-  {name:"YouTube",test:u=>/(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$/i.test(u.hostname),note:"แพลตฟอร์มนี้ใช้ระบบเล่นและดาวน์โหลดของ YouTube เอง ลิงก์นี้ไม่ใช่ไฟล์ดาวน์โหลดโดยตรง"},
-  {name:"TikTok",test:u=>/(^|\\.)tiktok\\.com$/i.test(u.hostname),note:"เปิดโพสต์ต้นทางและใช้ตัวเลือกดาวน์โหลดที่แพลตฟอร์มอนุญาต"},
-  {name:"Instagram",test:u=>/(^|\\.)instagram\\.com$/i.test(u.hostname),note:"เปิดโพสต์ต้นทาง ระบบไม่ดึงสื่อที่ต้องล็อกอินหรือถูกจำกัดสิทธิ์"},
-  {name:"Facebook",test:u=>/(^|\\.)facebook\\.com$|(^|\\.)fb\\.watch$/i.test(u.hostname),note:"เปิดโพสต์ต้นทางและใช้ตัวเลือกที่เจ้าของโพสต์อนุญาต"},
-  {name:"Google Drive",test:u=>/(^|\\.)drive\\.google\\.com$/i.test(u.hostname),note:"เปิดไฟล์ใน Google Drive และใช้ปุ่มดาวน์โหลดที่เจ้าของไฟล์เปิดสิทธิ์ไว้"}
+  {name:"YouTube",test:u=>/(^|\.)youtube\.com$|(^|\.)youtu\.be$/i.test(u.hostname),note:"แพลตฟอร์มนี้ใช้ระบบเล่นและดาวน์โหลดของ YouTube เอง ลิงก์นี้ไม่ใช่ไฟล์ดาวน์โหลดโดยตรง"},
+  {name:"TikTok",test:u=>/(^|\.)tiktok\.com$/i.test(u.hostname),note:"เปิดโพสต์ต้นทางและใช้ตัวเลือกดาวน์โหลดที่แพลตฟอร์มอนุญาต"},
+  {name:"Instagram",test:u=>/(^|\.)instagram\.com$/i.test(u.hostname),note:"เปิดโพสต์ต้นทาง ระบบไม่ดึงสื่อที่ต้องล็อกอินหรือถูกจำกัดสิทธิ์"},
+  {name:"Facebook",test:u=>/(^|\.)facebook\.com$|(^|\.)fb\.watch$/i.test(u.hostname),note:"เปิดโพสต์ต้นทางและใช้ตัวเลือกที่เจ้าของโพสต์อนุญาต"},
+  {name:"Google Drive",test:u=>/(^|\.)drive\.google\.com$/i.test(u.hostname),note:"เปิดไฟล์ใน Google Drive และใช้ปุ่มดาวน์โหลดที่เจ้าของไฟล์เปิดสิทธิ์ไว้"}
  ];
  const extMap={mp4:["video","MP4"],webm:["video","WEBM"],mov:["video","MOV"],mp3:["audio","MP3"],wav:["audio","WAV"],m4a:["audio","M4A"],ogg:["audio","OGG"],png:["image","PNG"],jpg:["image","JPG"],jpeg:["image","JPEG"],gif:["image","GIF"],webp:["image","WEBP"],pdf:["pdf","PDF"]};
  function status(message,state){$("status").textContent=message;$("status").dataset.state=state||""}
@@ -15,7 +15,7 @@
  function inspect(raw){
   const url=safeUrl(raw), platform=platforms.find(p=>p.test(url));
   const path=decodeURIComponent(url.pathname.split("/").pop()||url.hostname);
-  const ext=(path.match(/\\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase();
+  const ext=(path.match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase();
   const kind=extMap[ext];
   $("preview").hidden=false;$("sourceName").textContent=platform?.name|| (kind?path:"ลิงก์เว็บไซต์");
   $("sourceMeta").textContent=url.hostname+" · "+(kind?("ไฟล์ "+kind[1]):"ลิงก์ภายนอก");
