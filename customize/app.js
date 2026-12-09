@@ -17,6 +17,7 @@ function setStatus(id, message, kind) {
   node.textContent = message;
   if (kind) node.dataset.state = kind;
   else delete node.dataset.state;
+  if (kind === "success" || kind === "error") window.ClassVerseFeedback?.toast(message, kind);
 }
 
 function setProgress(id, value, visible) {
@@ -186,8 +187,15 @@ function updateImageSelectionUI(kind) {
 }
 
 function setImageSelection(kind, selected) {
-  state[kind + "Images"].forEach((entry) => { entry.selected = selected; });
+  const images = state[kind + "Images"];
+  const previous = images.map((entry) => entry.selected);
+  images.forEach((entry) => { entry.selected = selected; });
   renderImageGallery(kind);
+  if (!selected) window.ClassVerseFeedback?.snackbar("ยกเลิกการเลือกภาพทั้งหมดแล้ว", () => {
+    images.forEach((entry, index) => { entry.selected = previous[index]; });
+    renderImageGallery(kind);
+  });
+  else window.ClassVerseFeedback?.toast("เลือกภาพทั้งหมดแล้ว", "success");
 }
 
 async function exportSelectedImages(kind) {
@@ -289,6 +297,7 @@ async function convertVideo() {
   const buttonId = "convertVideo";
   let objectUrlReleased = false;
 
+  if (state.videoImages.length && !(await window.ClassVerseFeedback?.confirm({title:"แทนที่ภาพจากวิดีโอเดิม?",message:"ผลลัพธ์เดิมจะถูกแทนที่ด้วยภาพจากไฟล์ใหม่ ต้องการดำเนินการต่อหรือไม่",confirmText:"แปลงใหม่",danger:true}))) { window.ClassVerseFeedback?.toast("ยกเลิกการแปลงวิดีโอแล้ว","info"); return; }
   byId("videoResult").hidden = true;
   setBusy(buttonId, true, "กำลังเตรียมวิดีโอ…");
   setStatus("videoStatus", "กำลังอ่านข้อมูลวิดีโอ", "working");
@@ -376,6 +385,7 @@ async function convertPdf() {
   }
 
   const buttonId = "convertPdf";
+  if (state.pdfImages.length && !(await window.ClassVerseFeedback?.confirm({title:"แทนที่ภาพจาก PDF เดิม?",message:"ผลลัพธ์เดิมจะถูกแทนที่ด้วยภาพจากเอกสารใหม่ ต้องการดำเนินการต่อหรือไม่",confirmText:"แปลงใหม่",danger:true}))) { window.ClassVerseFeedback?.toast("ยกเลิกการแปลง PDF แล้ว","info"); return; }
   byId("pdfResult").hidden = true;
   setBusy(buttonId, true, "กำลังเปิดเอกสาร…");
   setStatus("pdfStatus", "กำลังอ่านเอกสาร PDF", "working");
@@ -730,9 +740,11 @@ function attachRandomFilePicker() {
     state.randomSelected = new Set(state.randomFiles.map((_, index) => index));
     renderRandomPreview(false);
   });
-  byId("clearRandomSelection").addEventListener("click", () => {
-    state.randomSelected.clear();
-    renderRandomPreview(false);
+  byId("clearRandomSelection").addEventListener("click", async () => {
+    if (!state.randomSelected.size) return;
+    if (!(await window.ClassVerseFeedback?.confirm({title:"ยกเลิกการเลือกไฟล์ทั้งหมด?",message:"ไฟล์ทั้งหมดจะถูกนำออกจากชุดที่จะส่งออก คุณสามารถกดย้อนกลับได้จาก Snackbar",confirmText:"ยกเลิกการเลือก",danger:true}))) { window.ClassVerseFeedback?.toast("ยกเลิกการทำรายการแล้ว","info"); return; }
+    const previous = new Set(state.randomSelected); state.randomSelected.clear(); renderRandomPreview(false);
+    window.ClassVerseFeedback?.snackbar("ยกเลิกการเลือกไฟล์ทั้งหมดแล้ว", () => { state.randomSelected = previous; renderRandomPreview(false); });
   });
   byId("randomPrevPage").addEventListener("click", () => { state.randomPage -= 1; renderRandomPreview(false); });
   byId("randomNextPage").addEventListener("click", () => { state.randomPage += 1; renderRandomPreview(false); });
@@ -777,7 +789,9 @@ function openToolWorkspace(toolName) {
 document.querySelectorAll("[data-open-tool]").forEach((button) => {
   button.addEventListener("click", () => openToolWorkspace(button.dataset.openTool));
 });
-byId("backToToolPicker").addEventListener("click", () => {
+byId("backToToolPicker").addEventListener("click", async () => {
+  const hasWork = state.videoImages.length || state.pdfImages.length || state.randomFiles.length;
+  if (hasWork && !(await window.ClassVerseFeedback?.confirm({title:"กลับไปหน้าเลือกเครื่องมือ?",message:"ข้อมูลและผลลัพธ์ในพื้นที่ทำงานนี้จะยังอยู่จนกว่าจะปิดหรือรีเฟรชหน้า ต้องการกลับหรือไม่",confirmText:"กลับไปเลือกเครื่องมือ"}))) { window.ClassVerseFeedback?.toast("ยกเลิกแล้ว","info"); return; }
   byId("toolWorkspace").hidden = true;
   byId("workspaceSwitcher").hidden = true;
   byId("privacyNote").hidden = true;
