@@ -174,7 +174,7 @@
   }
   $("sourceFiles").addEventListener("change",event=>{const files=event.target.files;handleFiles(files);event.target.value="";});
   $("selectAll").addEventListener("click",()=>{state.items.forEach((_,index)=>state.selected.add(index));render();setStatus("เลือกภาพทั้งหมดในรายการแล้ว","success")});
-  $("clearAll").addEventListener("click",async()=>{if(!state.selected.size)return;if(!(await window.ClassVerseFeedback?.confirm({title:"ยกเลิกการเลือกภาพทั้งหมด?",message:"ภาพทั้งหมดจะถูกนำออกจากชุดดาวน์โหลด แต่ยังคงอยู่ในรายการ คุณสามารถย้อนกลับได้จาก Snackbar",confirmText:"ยกเลิกการเลือก",danger:true})){window.ClassVerseFeedback?.toast("ยกเลิกการทำรายการแล้ว","info");return}const previous=new Set(state.selected);state.selected.clear();render();setStatus("ยกเลิกการเลือกทั้งหมดแล้ว","success");window.ClassVerseFeedback?.snackbar("ยกเลิกการเลือกภาพทั้งหมดแล้ว",()=>{state.selected=previous;render()})});
+  $("clearAll").addEventListener("click",async()=>{if(!state.selected.size)return;if(!(await window.ClassVerseFeedback?.confirm({title:"ยกเลิกการเลือกภาพทั้งหมด?",message:"ภาพทั้งหมดจะถูกนำออกจากชุดดาวน์โหลด แต่ยังคงอยู่ในรายการ คุณสามารถย้อนกลับได้จาก Snackbar",confirmText:"ยกเลิกการเลือก",danger:true}))){window.ClassVerseFeedback?.toast("ยกเลิกการทำรายการแล้ว","info");return}const previous=new Set(state.selected);state.selected.clear();render();setStatus("ยกเลิกการเลือกทั้งหมดแล้ว","success");window.ClassVerseFeedback?.snackbar("ยกเลิกการเลือกภาพทั้งหมดแล้ว",()=>{state.selected=previous;render()})});
   $("exportZip").addEventListener("click",exportZip);
   $("exportFiles").addEventListener("click",exportFiles);
   $("searchInput").addEventListener("input",event=>{state.query=event.target.value;state.page=0;render()});
