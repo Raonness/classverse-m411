@@ -4,6 +4,7 @@
  if(location.pathname===login.pathname)return;
  document.documentElement.classList.add("workshop-auth-pending");
  const redirect=()=>{login.searchParams.set("returnTo",location.pathname+location.search+location.hash);location.replace(login.href)};
+ function withTimeout(task,label){return Promise.race([task,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),12000))])}
  function gate(title,message,showSignOut){
   document.documentElement.classList.remove("workshop-auth-pending");document.documentElement.classList.add("workshop-auth-denied");
   const node=document.createElement("main");node.id="workshopAccessGate";node.className="workshop-access-gate";
@@ -21,9 +22,9 @@
   if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase?.createClient){gate("ยังตรวจสอบสิทธิ์ไม่ได้","ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน กรุณาลองใหม่ภายหลัง",false);return}
   const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.classroomAuthClient=client;
   try{
-   const {data,error}=await client.auth.getSession();if(error)throw error;
+   const {data,error}=await withTimeout(client.auth.getSession(),"หมดเวลารอระบบยืนยันตัวตน กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");if(error)throw error;
    if(!data.session){redirect();return}
-   const {error:adminError}=await client.rpc("seatmap_admin_requests");
+   const {error:adminError}=await withTimeout(client.rpc("seatmap_admin_requests"),"หมดเวลารอตรวจสอบสิทธิ์ผู้ดูแล กรุณาลองใหม่อีกครั้ง");
    if(adminError){
     if(/admin only|permission denied|not authorized|42501/i.test(String(adminError.message||""))){
      gate("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล","พื้นที่ปรับแต่งเปิดให้เฉพาะบัญชีที่ได้รับสิทธิ์ Admin เท่านั้น หากใช้บัญชีผิด สามารถออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีผู้ดูแลได้",true);return;
