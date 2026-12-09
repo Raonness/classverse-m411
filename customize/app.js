@@ -266,6 +266,12 @@ async function downloadSelectedImages(kind) {
 }
 
 function setupImageReview(kind) {
+  if (kind === "video") {
+    byId("videoPreviewSize").addEventListener("change", (event) => {
+      byId("videoGallery").dataset.previewSize = event.target.value;
+      byId("videoGallery").className = "image-gallery image-gallery--" + event.target.value;
+    });
+  }
   byId(kind + "PrevPage").addEventListener("click", () => {
     state[kind + "Page"] -= 1;
     renderImageGallery(kind);
