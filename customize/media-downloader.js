@@ -22,7 +22,14 @@
   $("fileKind").textContent=kind?kind[1]:"WEB LINK";
   $("mediaStage").replaceChildren();
   $("nextStep").hidden=false;
-  $("downloadLink").hidden=true;
+  const downloadLink=$("downloadLink");
+  downloadLink.hidden=false;
+  downloadLink.removeAttribute("aria-disabled");
+  downloadLink.removeAttribute("tabindex");
+  downloadLink.href="#";
+  downloadLink.removeAttribute("download");
+  downloadLink.querySelector("strong").textContent="ดาวน์โหลดไฟล์นี้";
+  downloadLink.querySelector("small").textContent="ตรวจสอบชนิดไฟล์ก่อนดาวน์โหลด";
   $("videoEditor").hidden=true;$("pdfEditor").hidden=true;$("imageEditor").hidden=true;
   $("openSource").href=url.href;
   $("notice").textContent=platform?platform.note:kind?"พบ URL ที่มีนามสกุลไฟล์สื่อ ตัวอย่างอาจแสดงไม่ได้หากเซิร์ฟเวอร์ไม่อนุญาตให้ฝังข้ามเว็บไซต์":"ไม่พบชนิดไฟล์โดยตรง จึงเปิดลิงก์จากต้นทางได้";
@@ -38,15 +45,22 @@
     else {el.controls=true;el.preload="metadata";el.addEventListener("error",()=>{$("mediaStage").textContent="ไม่สามารถเล่นตัวอย่างสื่อนี้ได้จากลิงก์ปัจจุบัน โปรดตรวจสอบลิงก์หรือเปิดต้นทาง"},{once:true})}
    }
    $("mediaStage").append(el);
-   const link=$("downloadLink");link.href=url.href;link.download=path||("media."+ext);link.hidden=false;
+   downloadLink.href=url.href;downloadLink.download=path||("media."+ext);
+   downloadLink.querySelector("small").textContent="บันทึกไฟล์ "+kind[1]+" ลงในอุปกรณ์";
    $("videoEditor").hidden=kind[0]!=="video";$("pdfEditor").hidden=kind[0]!=="pdf";$("imageEditor").hidden=kind[0]!=="image";
    $("nextStepHelp").textContent="เลือกดาวน์โหลดไฟล์นี้ หรือเปิดเครื่องมือที่ตรงกับชนิดไฟล์";
   } else {
+   downloadLink.removeAttribute("href");
+   downloadLink.setAttribute("aria-disabled","true");
+   downloadLink.setAttribute("tabindex","-1");
+   downloadLink.querySelector("strong").textContent="ยังดาวน์โหลดจากลิงก์นี้ไม่ได้";
+   downloadLink.querySelector("small").textContent="เปิดต้นทางเพื่อใช้ตัวเลือกดาวน์โหลดที่เว็บไซต์อนุญาต";
    $("mediaStage").textContent=platform?"ลิงก์นี้เป็นหน้าแพลตฟอร์ม ไม่ใช่ไฟล์สื่อโดยตรง จึงแสดงตัวอย่างหรือดาวน์โหลดจากที่นี่ไม่ได้":"ยังระบุชนิดไฟล์ไม่ได้ โปรดเปิดลิงก์ต้นทางเพื่อตรวจสอบ";
    $("nextStepHelp").textContent="ลิงก์นี้ไม่ใช่ไฟล์โดยตรง เลือกเปิดต้นทางเพื่อดูตัวอย่างและใช้ตัวเลือกที่เว็บไซต์อนุญาต";
   }
   status(platform?"ตรวจพบ "+platform.name+" — แสดงข้อมูลลิงก์แล้ว":kind?"ตรวจพบไฟล์ "+kind[1]+" — ตรวจสอบตัวอย่างก่อนเลือกขั้นตอนต่อไป":"ตรวจสอบลิงก์แล้ว — ไม่พบไฟล์สื่อโดยตรง","success");
  }
+ $("downloadLink").addEventListener("click",event=>{if($("downloadLink").getAttribute("aria-disabled")==="true")event.preventDefault()});
  form.addEventListener("submit",event=>{event.preventDefault();button.disabled=true;try{inspect(input.value.trim())}catch(error){$("preview").hidden=true;status(error.message||"ลิงก์ไม่ถูกต้อง","error")}finally{button.disabled=false}});
  input.addEventListener("paste",()=>window.setTimeout(()=>{if(input.value.trim())status("วางลิงก์แล้ว กดตรวจสอบลิงก์เพื่อดูตัวอย่างก่อนเลือกขั้นตอนต่อไป")},0));
 })();
