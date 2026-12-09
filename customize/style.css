@@ -307,3 +307,24 @@ body { background: var(--color-canvas); }
 @media(max-width:900px){.image-bulk-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.image-bulk-actions{gap:.45rem;padding:.6rem}.image-bulk-button{min-height:48px;padding:.55rem .4rem;font-size:.68rem}}
 @media(max-width:340px){.image-bulk-actions{grid-template-columns:1fr}}
+
+
+/* Feature 04 — nested media downloader information */
+.tool-choice-detail {
+  display: block;
+  grid-column: 2 / -1;
+  margin-top: .35rem;
+  color: var(--muted, #77766f);
+  font-size: .76rem;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.tool-choice--media {
+  align-content: start;
+}
+@media (max-width: 640px) {
+  .tool-choice-detail {
+    grid-column: 1 / -1;
+    padding-left: .1rem;
+  }
+}
