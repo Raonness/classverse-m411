@@ -20,3 +20,14 @@ body{background:var(--color-canvas);color:var(--color-ink)}.shell{width:min(calc
 .next-choice__arrow{margin-left:auto;opacity:.7}
 .pdf-preview{width:100%;height:min(65vh,680px);border:0;background:#fff}
 @media(max-width:700px){.next-step__choices{grid-template-columns:1fr}.next-choice{min-height:68px}}
+
+/* Make the URL entry unmistakably visible on the media page. */
+#mediaForm{display:block!important;visibility:visible!important;position:relative;z-index:1;margin:0;padding:1.35rem;background:var(--color-paper,#fffdf7);border:1px solid var(--color-line-strong,var(--color-line));border-radius:14px}
+#mediaForm>label{display:block!important;margin:0 0 .8rem;font-size:1rem;font-weight:800;color:var(--color-ink)}
+#mediaForm .url-entry{display:flex!important;visibility:visible!important;gap:.7rem}
+#mediaUrl{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-width:0;min-height:54px;flex:1;padding:.9rem 1rem;border:1.5px solid var(--color-line-strong,var(--color-line));border-radius:10px;background:#fff;color:var(--color-ink);font:inherit;font-size:1rem}
+#mediaUrl::placeholder{color:#89897f;opacity:1}
+#mediaUrl:focus-visible{outline:3px solid color-mix(in srgb,var(--color-brand) 22%,transparent);outline-offset:2px;border-color:var(--color-brand)}
+#mediaForm .primary-button{min-height:54px;white-space:nowrap}
+#mediaForm .hint{margin:.75rem 0 0}
+@media(max-width:700px){#mediaForm{padding:1rem}#mediaForm .url-entry{flex-direction:column}#mediaForm .primary-button{width:100%}}
