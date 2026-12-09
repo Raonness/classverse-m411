@@ -328,3 +328,32 @@ body { background: var(--color-canvas); }
     padding-left: .1rem;
   }
 }
+
+
+/* Video conversion preview sizing — default to the largest, most readable view. */
+.video-preview-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:.75rem 0 .55rem}
+.video-preview-controls label{color:var(--color-muted);font-size:.72rem}
+.video-preview-controls select{min-height:38px;min-width:190px;padding:.45rem .7rem;border:1px solid var(--color-line-strong);border-radius:3px;color:var(--color-ink);background:#fff;font:600 .75rem var(--font-body)}
+.video-preview-controls select:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}
+.image-gallery--largest{grid-template-columns:minmax(0,1fr);gap:1rem}
+.image-gallery--largest .image-thumb{width:100%;max-width:100%;padding:.35rem}
+.image-gallery--largest .image-thumb img{width:100%;height:auto;max-height: min(72vh, 820px);aspect-ratio:auto;object-fit:contain;background:#e9e8e1}
+.image-gallery--largest .image-thumb-meta{padding:.65rem;font-size:.75rem}
+.image-gallery--large{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.image-gallery--large .image-thumb img{aspect-ratio:16/10;max-height:460px}
+.image-gallery--medium{grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.image-gallery--medium .image-thumb img{aspect-ratio:4/3;max-height:300px}
+.image-gallery--small{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.image-gallery--small .image-thumb img{aspect-ratio:4/3;max-height:190px}
+.image-review-heading--video{align-items:center}
+@media(max-width:760px){
+ .image-gallery--medium{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .image-gallery--small{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .image-gallery--largest .image-thumb img{max-height:60vh}
+}
+@media(max-width:420px){
+ .image-gallery--large,.image-gallery--medium{grid-template-columns:1fr}
+ .image-gallery--small{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .video-preview-controls{align-items:stretch;flex-direction:column}
+ .video-preview-controls select{width:100%}
+}
