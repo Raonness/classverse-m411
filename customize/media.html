@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f0e8"><meta name="description" content="ตรวจสอบลิงก์สื่อ ดาวน์โหลดไฟล์ที่เข้าถึงได้ และส่งต่อไปยังเครื่องมือ ClassVerse">
+<title>Media Downloader · ClassVerse</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/version.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="../assets/js/workshop-auth.js" defer></script><script src="../assets/js/version.js" defer></script>
+<script src="media-downloader.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">11</span><span class="brand-name">CLASSVERSE<small>M.4/11 · MEDIA WORKSPACE</small></span></a><a class="back-link" href="./">← เครื่องมือทั้งหมด</a></header>
+<main class="shell">
+<section class="intro"><div><p class="eyebrow">OPTION 05 · MEDIA DOWNLOADER</p><h1>Media Downloader<span>.</span></h1><p class="intro-description">วางลิงก์สื่อเพื่อตรวจสอบแหล่งที่มา ดูตัวอย่าง และดาวน์โหลดไฟล์ที่เจ้าของอนุญาตให้เข้าถึง</p><div class="intro-tags"><span>Direct media URL</span><span>Platform-aware</span><span>ส่งต่อเครื่องมือเดิม</span></div></div><aside class="intro-index"><span>WORKFLOW</span><strong>05</strong><small>PASTE · PREVIEW · EXPORT</small></aside></section>
+<section class="media-panel">
+<form id="mediaForm" novalidate>
+<label for="mediaUrl">วางลิงก์สื่อ</label>
+<div class="url-entry"><input id="mediaUrl" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/media.mp4" required aria-describedby="urlHelp"><button class="primary-button" type="submit" id="inspectButton">ตรวจสอบลิงก์ ↗</button></div>
+<p class="hint" id="urlHelp">รองรับลิงก์ไฟล์โดยตรง เช่น MP4, WebM, MP3, PNG, JPG และ PDF รวมถึงลิงก์แพลตฟอร์มเพื่อเปิดไปยังต้นทาง</p>
+</form>
+<div class="platform-row" aria-label="แพลตฟอร์มที่รู้จัก"><span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span><span>Google Drive</span><span>Direct URL</span></div>
+<p class="status" id="status" role="status" aria-live="polite">รอรับลิงก์</p>
+<section class="preview" id="preview" hidden aria-live="polite">
+<div class="preview-head"><div><p class="eyebrow">LINK DETAILS</p><h2 id="sourceName">Media preview</h2><p id="sourceMeta" class="hint"></p></div><span class="file-kind" id="fileKind">LINK</span></div>
+<div class="media-stage" id="mediaStage"></div>
+<p class="hint" id="notice"></p>
+<div class="actions"><a class="primary-button" id="downloadLink" href="#" hidden>ดาวน์โหลดไฟล์ ↓</a><a class="secondary-button" id="openSource" href="#" target="_blank" rel="noopener noreferrer">เปิดแหล่งที่มา ↗</a></div>
+<div class="editor-actions" id="editorActions" hidden><strong>เปิดต่อด้วยเครื่องมือ ClassVerse</strong><p class="hint">หลังดาวน์โหลดไฟล์แล้ว เลือกไฟล์จากอุปกรณ์ในเครื่องมือที่เหมาะสม</p><div class="actions"><a class="secondary-button" id="videoEditor" href="video-images/">วิดีโอ → รูปภาพ</a><a class="secondary-button" id="pdfEditor" href="pdf-images/">PDF → PNG</a><a class="secondary-button" id="imageEditor" href="images/">จัดการรูปภาพ</a></div></div>
+</section>
+</section>
+<section class="help-grid"><article><span>01</span><h3>ตรวจจับแพลตฟอร์ม</h3><p>แยกประเภทลิงก์และแสดงวิธีเปิดต้นทางเมื่อเป็นแพลตฟอร์มภายนอก</p></article><article><span>02</span><h3>ดูตัวอย่างก่อน</h3><p>แสดงตัวอย่างเมื่อเป็นไฟล์สื่อโดยตรงและเบราว์เซอร์รองรับ</p></article><article><span>03</span><h3>ทำงานต่อได้ทันที</h3><p>เลือกเครื่องมือแปลงวิดีโอ PDF หรือจัดการรูปภาพต่อจากไฟล์ที่บันทึกไว้</p></article></section>
+<p class="legal-note">ข้อจำกัดการใช้งาน: เว็บไซต์ภายนอกอาจไม่อนุญาตให้ดาวน์โหลดหรือแสดงตัวอย่างผ่านเบราว์เซอร์ ระบบจะไม่ข้ามการเข้าสู่ระบบ DRM ระบบป้องกันการคัดลอก หรือข้อจำกัดของแพลตฟอร์ม โปรดดาวน์โหลดเฉพาะสื่อที่คุณมีสิทธิ์ใช้งาน หากลิงก์ไม่ใช่ไฟล์โดยตรง ให้เปิดจากเว็บไซต์ต้นทาง</p>
+</main>
+</body></html>
