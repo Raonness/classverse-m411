@@ -31,3 +31,7 @@ body{background:var(--color-canvas);color:var(--color-ink)}.shell{width:min(calc
 #mediaForm .primary-button{min-height:54px;white-space:nowrap}
 #mediaForm .hint{margin:.75rem 0 0}
 @media(max-width:700px){#mediaForm{padding:1rem}#mediaForm .url-entry{flex-direction:column}#mediaForm .primary-button{width:100%}}
+
+/* Keep conditional controls hidden even when component styles define display. */
+[hidden]{display:none!important}
+.next-choice[aria-disabled="true"]{opacity:.55;cursor:not-allowed;pointer-events:none;filter:saturate(.45)}
