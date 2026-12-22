@@ -1,10 +1,12 @@
 "use strict";
 document.addEventListener("DOMContentLoaded",()=>{
- const tabs=[...document.querySelectorAll(".step")],panels=[...document.querySelectorAll(".stage-panel")];
- const previous=document.getElementById("previousStep"),next=document.getElementById("nextStep");let active=0;
- function showStep(index){active=Math.max(0,Math.min(3,index));tabs.forEach((tab,i)=>{const selected=i===active;tab.classList.toggle("is-active",selected);tab.setAttribute("aria-selected",String(selected));tab.tabIndex=selected?0:-1;panels[i].hidden=!selected;});previous.disabled=active===0;next.disabled=active===3;next.innerHTML=active===3?"เสร็จสิ้น <span>✓</span>":'ถัดไป <span>→</span>'; }
- tabs.forEach((tab)=>tab.addEventListener("click",()=>showStep(Number(tab.dataset.step))));
- previous.addEventListener("click",()=>showStep(active-1));next.addEventListener("click",()=>showStep(active+1));
- document.getElementById("loginPreview").addEventListener("submit",event=>{event.preventDefault();document.getElementById("loginFeedback").textContent="ตรวจสอบรูปแบบข้อมูลแล้ว — หน้าจอนี้ยังไม่ได้เชื่อมระบบยืนยันตัวตน";});
- showStep(0);
+ const dialog=document.getElementById("verifyDialog"),entry=document.getElementById("entryStep"),confirm=document.getElementById("confirmStep"),action=document.getElementById("actionStep");
+ const number=document.getElementById("studentNumber"),error=document.getElementById("verifyError");
+ const show=(step)=>[entry,confirm,action].forEach(panel=>panel.hidden=panel!==step);
+ // Student identifiers must be checked on the server against the private roster.
+ document.getElementById("checkStudent").addEventListener("click",()=>{if(!/^[0-9]{5}$/.test(number.value)){error.textContent="กรุณากรอกเลขประจำตัวให้ครบ 5 หลัก";return;}error.textContent="ระบบตรวจสอบรายชื่อยังไม่พร้อมใช้งาน กรุณาติดต่อแอดมิน";});
+ document.getElementById("backToEntry").addEventListener("click",()=>show(entry));
+ document.getElementById("continueAction").addEventListener("click",()=>{document.getElementById("confirmError").textContent="ยังไม่สามารถดำเนินการต่อได้จนกว่าจะเชื่อมระบบตรวจสอบข้อมูลกับฐานข้อมูลรายชื่อ";});
+ document.getElementById("submitResponse").addEventListener("click",()=>{document.getElementById("actionError").textContent="ยังไม่สามารถส่งได้ เนื่องจากระบบยืนยันตัวตนและบันทึกข้อมูลยังไม่เชื่อมต่อ";});
+ window.openStageVerification=()=>{number.value="";error.textContent="";show(entry);dialog.showModal();};
 });
