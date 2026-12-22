@@ -5,26 +5,34 @@
 <meta name="theme-color" content="#f2f0e8"><meta name="description" content="Stage — พื้นที่แสดงความคิดเห็นและโหวตของห้อง ม.4/11">
 <title>Stage — ClassVerse M.4/11</title>
 <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/version.css"><link rel="stylesheet" href="./stage.css">
-<script src="../assets/js/version.js" defer></script><script src="./stage.js" defer></script>
+<script src="../assets/js/version.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>
+<script src="./stage.js" defer></script>
 </head>
 <body>
 <header class="stage-header"><a class="brand" href="../"><span class="brand__mark">11</span><span class="brand__name">CLASSVERSE<small>M.4/11 · CLASSROOM PORTAL</small></span></a><div class="header-actions"><button class="admin-login-trigger" id="openAdminLogin" type="button">เข้าสู่ระบบแอดมิน ↗</button><a class="back-link" href="../">← กลับหน้าหลัก</a></div></header>
 <main class="stage-main">
 <section class="intro"><p class="eyebrow">CLASSROOM COMMUNITY · SECTION 05</p><div class="intro-line"><div><h1>Stage<span>.</span></h1><p>พื้นที่กลางสำหรับร่วมแสดงความคิดเห็นและโหวตในหัวข้อที่แอดมินเปิดให้มีส่วนร่วม</p></div><span class="live-mark"><i></i> COMMUNITY BOARD</span></div></section>
 <section class="board-heading"><div><p class="eyebrow">OPEN TOPICS</p><h2>หัวข้อที่เปิดให้มีส่วนร่วม</h2></div><p>ความคิดเห็นจะแสดงโดยไม่เปิดเผยตัวตนต่อสมาชิกคนอื่น</p></section>
-<section class="topic-list" id="topicList" aria-live="polite">
-<article class="topic-card topic-card--empty"><div class="topic-card__top"><span class="topic-tag">ประกาศจากผู้ดูแล</span><span class="topic-state">พื้นที่พร้อมใช้งาน</span></div><h3>ยังไม่มีหัวข้อที่เปิดให้แสดงความคิดเห็น</h3><p>เมื่อแอดมินสร้างหัวข้อหรือแบบโหวต รายการจะปรากฏในพื้นที่นี้</p><div class="topic-card__footer"><span>การตั้งค่าหัวข้อจัดการโดยแอดมิน</span></div></article>
+<section class="admin-panel" id="adminPanel" hidden aria-labelledby="adminPanelTitle">
+<div class="admin-panel__heading"><div><p class="eyebrow">ADMIN WORKSPACE</p><h2 id="adminPanelTitle">จัดการหัวข้อ Stage</h2></div><button class="text-button admin-signout" id="adminSignOut" type="button">ออกจากระบบ</button></div>
+<form id="topicForm" class="topic-form">
+<label for="topicTitle">ชื่อหัวข้อ</label><input id="topicTitle" maxlength="180" required placeholder="เช่น กิจกรรมห้องเรียนเดือนนี้">
+<label for="topicDescription">รายละเอียด</label><textarea id="topicDescription" rows="3" maxlength="3000" placeholder="อธิบายหัวข้อให้สมาชิกเข้าใจ"></textarea>
+<div class="topic-form__row"><div><label for="topicType">รูปแบบ</label><select id="topicType"><option value="discussion">แสดงความคิดเห็น</option><option value="poll">โหวต</option></select></div><div><label for="topicStatus">สถานะ</label><select id="topicStatus"><option value="open">เปิดให้ร่วม</option><option value="closed">ปิดหัวข้อ</option></select></div></div>
+<label for="pollOptions" id="pollOptionsLabel" hidden>ตัวเลือกโหวต (หนึ่งตัวเลือกต่อหนึ่งบรรทัด)</label><textarea id="pollOptions" rows="3" maxlength="1000" hidden placeholder="ตัวเลือกที่ 1&#10;ตัวเลือกที่ 2"></textarea>
+<p class="dialog-error" id="topicError" aria-live="polite"></p><button class="primary-button" type="submit">สร้างหัวข้อ <span>＋</span></button>
+</form>
 </section>
+<section class="topic-list" id="topicList" aria-live="polite"><p class="board-loading">กำลังโหลดหัวข้อ…</p></section>
 <aside class="privacy-note"><span class="privacy-icon" aria-hidden="true">◎</span><div><strong>ความคิดเห็นแบบไม่เปิดเผยตัวตน</strong><p>สมาชิกคนอื่นจะไม่เห็นชื่อหรือเลขประจำตัวของผู้แสดงความคิดเห็น ข้อมูลระบุตัวตนจะไม่แสดงต่อสมาชิกคนอื่น</p></div></aside>
 </main>
 <dialog class="verify-dialog" id="verifyDialog" aria-labelledby="verifyTitle">
 <form method="dialog" class="dialog-close-form"><button class="close-button" aria-label="ปิดหน้าต่าง">×</button></form>
-<div class="dialog-step" id="entryStep"><p class="eyebrow">STUDENT VERIFICATION</p><h2 id="verifyTitle">ยืนยันตัวตนก่อนส่ง</h2><p>กรอกเลขประจำตัวนักเรียน 5 หลัก เพื่อให้ระบบตรวจสอบข้อมูลก่อนแสดงความคิดเห็นหรือโหวต</p><label for="studentNumber">เลขประจำตัวนักเรียน</label><input id="studentNumber" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" placeholder="•••••"><p class="dialog-error" id="verifyError" aria-live="polite"></p><button class="primary-button" id="checkStudent" type="button">ตรวจสอบข้อมูล <span>→</span></button></div>
-<div class="dialog-step" id="confirmStep" hidden><p class="eyebrow">CONFIRM YOUR DETAILS</p><h2>ตรวจสอบข้อมูล</h2><p>โปรดตรวจสอบว่าข้อมูลนี้เป็นของคุณก่อนดำเนินการต่อ</p><div class="identity-preview"><span>ข้อมูลที่ตรวจสอบได้</span><strong id="studentPreview">—</strong></div><p class="dialog-error" id="confirmError" aria-live="polite"></p><button class="primary-button" id="continueAction" type="button">ยืนยันและดำเนินการต่อ <span>→</span></button><button class="text-button" id="backToEntry" type="button">กลับไปแก้เลขประจำตัว</button></div>
-<div class="dialog-step" id="actionStep" hidden><p class="eyebrow">YOUR RESPONSE</p><h2 id="actionTitle">แสดงความคิดเห็น</h2><p>ข้อความนี้จะแสดงโดยไม่เปิดเผยชื่อของคุณต่อสมาชิกคนอื่น</p><label for="responseText">ความคิดเห็น</label><textarea id="responseText" rows="5" maxlength="1500" placeholder="พิมพ์ความคิดเห็นของคุณ..."></textarea><p class="dialog-error" id="actionError" aria-live="polite"></p><button class="primary-button" id="submitResponse" type="button">ส่งความคิดเห็น <span>↗</span></button></div>
+<div class="dialog-step" id="entryStep"><p class="eyebrow">STUDENT VERIFICATION</p><h2 id="verifyTitle">ยืนยันตัวตนก่อนส่ง</h2><p>ระบบจะเปิดรับการส่งเมื่อผู้ดูแลนำเข้ารายชื่อนักเรียนเลขประจำตัว 5 หลักที่ตรวจสอบแล้ว</p><label for="studentNumber">เลขประจำตัวนักเรียน</label><input id="studentNumber" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" placeholder="•••••"><p class="dialog-error" id="verifyError" aria-live="polite">ระบบยังไม่มีข้อมูลจับคู่เลขประจำตัว 5 หลัก จึงยังไม่เปิดให้ส่งความคิดเห็นหรือโหวต</p></div>
 </dialog>
 <dialog class="verify-dialog admin-dialog" id="adminDialog" aria-labelledby="adminTitle">
 <form method="dialog" class="dialog-close-form"><button class="close-button" aria-label="ปิดหน้าต่าง">×</button></form>
-<div class="dialog-step"><p class="eyebrow">ADMIN ACCESS</p><h2 id="adminTitle">เข้าสู่ระบบแอดมิน</h2><p>สำหรับผู้ดูแลระบบ Stage เท่านั้น</p><label for="adminEmail">อีเมลแอดมิน</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"><label for="adminPassword">รหัสผ่าน</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"><p class="dialog-error" id="adminError" aria-live="polite"></p><button class="primary-button" id="adminSignIn" type="button">เข้าสู่ระบบ <span>→</span></button></div>
+<div class="dialog-step"><p class="eyebrow">ADMIN ACCESS</p><h2 id="adminTitle">เข้าสู่ระบบแอดมิน</h2><p>ใช้บัญชีอีเมลและรหัสผ่านที่ลงทะเบียนไว้ใน Supabase Auth</p><label for="adminEmail">อีเมลแอดมิน</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"><label for="adminPassword">รหัสผ่าน</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"><p class="dialog-error" id="adminError" aria-live="polite"></p><button class="primary-button" id="adminSignIn" type="button">เข้าสู่ระบบ <span>→</span></button></div>
 </dialog>
 </body></html>
