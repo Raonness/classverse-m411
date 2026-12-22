@@ -1,179 +1,32 @@
 "use strict";
-document.addEventListener("DOMContentLoaded", async () => {
-  const SUPABASE_URL = "https://uazwviifldjdqthizkem.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dH0spM9Y7turVOM6fhkaZg_yfYGnTdB";
-  const { createClient } = window.supabase || {};
-  const topicList = document.getElementById("topicList");
-  const adminDialog = document.getElementById("adminDialog");
-  const adminPanel = document.getElementById("adminPanel");
-  const adminError = document.getElementById("adminError");
-  const topicError = document.getElementById("topicError");
-  const topicType = document.getElementById("topicType");
-  const pollOptions = document.getElementById("pollOptions");
-  const pollOptionsLabel = document.getElementById("pollOptionsLabel");
-
-  if (!createClient) {
-    topicList.textContent = "ไม่สามารถโหลดระบบเชื่อมต่อได้ กรุณาลองใหม่ภายหลัง";
-    return;
-  }
-
-  const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-
-  const isAdmin = async () => {
-    const { data: { user } } = await client.auth.getUser();
-    if (!user) return false;
-    const { data, error } = await client.from("classroom_admins")
-      .select("user_id").eq("user_id", user.id).maybeSingle();
-    return !error && Boolean(data);
-  };
-
-  const makeTopicCard = (topic) => {
-    const card = document.createElement("article");
-    card.className = "topic-card";
-    const top = document.createElement("div");
-    top.className = "topic-card__top";
-    const tag = document.createElement("span");
-    tag.className = "topic-tag";
-    tag.textContent = topic.topic_type === "poll" ? "แบบโหวต" : "แสดงความคิดเห็น";
-    const state = document.createElement("span");
-    state.className = "topic-state";
-    state.textContent = topic.status === "open" ? "เปิดรับความคิดเห็น" : "ปิดหัวข้อ";
-    top.append(tag, state);
-    const title = document.createElement("h3");
-    title.textContent = topic.title;
-    const description = document.createElement("p");
-    description.textContent = topic.description || "ไม่มีรายละเอียดเพิ่มเติม";
-    const footer = document.createElement("div");
-    footer.className = "topic-card__footer";
-    const note = document.createElement("span");
-    note.textContent = "ระบบยืนยันตัวตนสมาชิกกำลังรอข้อมูลรายชื่อ 5 หลัก";
-    footer.append(note);
-    if (topic.status === "open") {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "text-button topic-action";
-      button.textContent = "ร่วมแสดงความคิดเห็น";
-      button.addEventListener("click", () => document.getElementById("verifyDialog").showModal());
-      footer.append(button);
-    }
-    card.append(top, title, description, footer);
-    return card;
-  };
-
-  const loadTopics = async () => {
-    topicList.replaceChildren();
-    const { data, error } = await client.from("stage_topics")
-      .select("id,title,description,topic_type,poll_options,status,created_at")
-      .order("created_at", { ascending: false });
-    if (error) {
-      const message = document.createElement("p");
-      message.className = "board-loading";
-      message.textContent = "โหลดหัวข้อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";
-      topicList.append(message);
-      return;
-    }
-    if (!data.length) {
-      const empty = document.createElement("article");
-      empty.className = "topic-card topic-card--empty";
-      const title = document.createElement("h3");
-      title.textContent = "ยังไม่มีหัวข้อที่เปิดให้แสดงความคิดเห็น";
-      const desc = document.createElement("p");
-      desc.textContent = "เมื่อแอดมินสร้างหัวข้อ รายการจะปรากฏในพื้นที่นี้";
-      empty.append(title, desc);
-      topicList.append(empty);
-      return;
-    }
-    data.forEach(topic => topicList.append(makeTopicCard(topic)));
-  };
-
-  const refreshAdminState = async () => {
-    const allowed = await isAdmin();
-    adminPanel.hidden = !allowed;
-    document.getElementById("openAdminLogin").textContent = allowed ? "แอดมินออนไลน์" : "เข้าสู่ระบบแอดมิน ↗";
-    return allowed;
-  };
-
-  document.getElementById("openAdminLogin").addEventListener("click", async () => {
-    if (await refreshAdminState()) {
-      adminPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    adminError.textContent = "";
-    adminDialog.showModal();
-  });
-
-  document.getElementById("adminSignIn").addEventListener("click", async () => {
-    const email = document.getElementById("adminEmail").value.trim();
-    const password = document.getElementById("adminPassword").value;
-    adminError.textContent = "";
-    if (!email || !password) {
-      adminError.textContent = "กรุณากรอกอีเมลและรหัสผ่าน";
-      return;
-    }
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) {
-      adminError.textContent = "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบข้อมูลบัญชี";
-      return;
-    }
-    if (!(await isAdmin())) {
-      await client.auth.signOut();
-      adminError.textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแล Stage";
-      return;
-    }
-    adminDialog.close();
-    document.getElementById("adminPassword").value = "";
-    await refreshAdminState();
-  });
-
-  document.getElementById("adminSignOut").addEventListener("click", async () => {
-    await client.auth.signOut();
-    await refreshAdminState();
-  });
-
-  topicType.addEventListener("change", () => {
-    const isPoll = topicType.value === "poll";
-    pollOptions.hidden = !isPoll;
-    pollOptionsLabel.hidden = !isPoll;
-  });
-
-  document.getElementById("topicForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    topicError.textContent = "";
-    if (!(await isAdmin())) {
-      topicError.textContent = "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่";
-      await refreshAdminState();
-      return;
-    }
-    const title = document.getElementById("topicTitle").value.trim();
-    const description = document.getElementById("topicDescription").value.trim();
-    const type = topicType.value;
-    const options = pollOptions.value.split("\n").map(value => value.trim()).filter(Boolean);
-    if (type === "poll" && options.length < 2) {
-      topicError.textContent = "แบบโหวตต้องมีตัวเลือกอย่างน้อย 2 ข้อ";
-      return;
-    }
-    const { data: { user } } = await client.auth.getUser();
-    const { error } = await client.from("stage_topics").insert({
-      title, description, topic_type: type,
-      poll_options: type === "poll" ? options : [],
-      status: document.getElementById("topicStatus").value,
-      created_by: user.id
-    });
-    if (error) {
-      topicError.textContent = "บันทึกหัวข้อไม่สำเร็จ กรุณาลองใหม่";
-      return;
-    }
-    event.target.reset();
-    pollOptions.hidden = true;
-    pollOptionsLabel.hidden = true;
-    await loadTopics();
-  });
-
-  await refreshAdminState();
-  await loadTopics();
-  client.auth.onAuthStateChange(() => {
-    window.setTimeout(refreshAdminState, 0);
-  });
+document.addEventListener("DOMContentLoaded",async()=>{
+const URL="https://uazwviifldjdqthizkem.supabase.co",KEY="sb_publishable_dH0spM9Y7turVOM6fhkaZg_yfYGnTdB",API=URL+"/functions/v1/stage-member",STORE="classverse_stage_member_token";
+const $=id=>document.getElementById(id),{createClient}=window.supabase||{};const list=$("topicList");
+if(!createClient){list.textContent="ไม่สามารถเชื่อมต่อระบบได้";return;}
+const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let token=localStorage.getItem(STORE)||"",admin=false;
+const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+async function api(action,data={},asAdmin=false){const h={"Content-Type":"application/json"};if(token)h["x-member-token"]=token;if(asAdmin){const {data:{session}}=await db.auth.getSession();if(session)h.Authorization="Bearer "+session.access_token;}const res=await fetch(API,{method:"POST",headers:h,body:JSON.stringify({action,...data})});const out=await res.json();if(!res.ok)throw Error(out.error||"failed");return out;}
+async function isAdmin(){const {data:{user}}=await db.auth.getUser();if(!user)return false;const {data}=await db.from("classroom_admins").select("user_id").eq("user_id",user.id).maybeSingle();return !!data;}
+function status(){ $("memberStatus").hidden=!token; }
+async function participation(card,t){let box=card.querySelector(".participation");if(box)box.remove();box=node("section","participation");card.append(box);
+try{const result=await api("comments",{topic_id:t.id});box.append(node("h4","","ความคิดเห็น"));if(!result.comments.length)box.append(node("p","empty-comments","ยังไม่มีความคิดเห็น"));
+result.comments.forEach(c=>{const item=node("article","comment-item");item.append(node("p","",c.body),node("small","",new Date(c.created_at).toLocaleString("th-TH")));if(c.is_mine&&t.allow_comments){const edit=node("button","text-button","แก้ไข");edit.type="button";edit.onclick=()=>{field.value=c.body;field.dataset.edit=c.id;};item.append(edit);}box.append(item);});}catch{box.append(node("p","dialog-error","โหลดความคิดเห็นไม่สำเร็จ"));}
+if(t.topic_type==="poll"){const p=node("div","poll-vote");p.append(node("h4","","โหวต"));(t.poll_options||[]).forEach((v,i)=>{const b=node("button","poll-option",v);b.type="button";b.disabled=t.status!=="open"||!t.allow_votes;b.onclick=async()=>{try{await api("vote",{topic_id:t.id,option_index:i});b.textContent="บันทึกแล้ว";b.disabled=true;}catch(e){alert(e.message==="vote_limit_reached"?"ใช้สิทธิ์โหวตครบแล้ว":"โหวตไม่สำเร็จ");}};p.append(b);});box.append(p);}
+let field;if(t.status==="open"&&t.allow_comments){const form=node("form","comment-form");field=node("textarea","");field.rows=3;field.maxLength=3000;field.required=true;field.placeholder="เขียนความคิดเห็นของคุณ…";const send=node("button","primary-button","ส่งความคิดเห็น");send.type="submit";form.append(field,send);form.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await api(field.dataset.edit?"comment_edit":"comment_add",{topic_id:t.id,body:field.value,comment_id:field.dataset.edit});await participation(card,t);}catch{alert("บันทึกความคิดเห็นไม่สำเร็จ");}finally{send.disabled=false;}};box.append(form);}
+if(admin){const b=node("button","text-button","ดูข้อมูลผู้แสดงความคิดเห็น (แอดมิน)");b.type="button";b.onclick=async()=>{try{const x=await api("admin_comments",{topic_id:t.id},true);const wrap=node("div","admin-identities");x.comments.forEach(c=>wrap.append(node("p","",(c.stage_student_roster?.student_name||"ไม่พบชื่อ")+" · "+c.student_number+" — "+c.body)));box.append(wrap);}catch{alert("โหลดข้อมูลแอดมินไม่สำเร็จ");}};box.append(b);}
+}
+async function load(){list.replaceChildren();const {data,error}=await db.from("stage_topics").select("id,title,description,topic_type,poll_options,status,created_at,allow_comments,allow_votes,max_votes_per_student").order("created_at",{ascending:false});if(error){list.append(node("p","board-loading","โหลดหัวข้อไม่สำเร็จ"));return;}if(!data.length){list.append(node("p","board-loading","ยังไม่มีหัวข้อ"));return;}
+data.forEach(t=>{const c=node("article","topic-card"),top=node("div","topic-card__top");top.append(node("span","topic-tag",t.topic_type==="poll"?"แบบโหวต":"แสดงความคิดเห็น"),node("span","topic-state",t.status==="open"?"เปิดรับความคิดเห็น":"ปิดหัวข้อ"));c.append(top,node("h3","",t.title),node("p","",t.description||"ไม่มีรายละเอียดเพิ่มเติม"));const foot=node("div","topic-card__footer");foot.append(node("span","", "ความคิดเห็น "+(t.allow_comments?"เปิด":"ปิด")+" · โหวต "+(t.allow_votes?"เปิด":"ปิด")));const act=node("button","text-button topic-action",token?"เปิดพื้นที่ร่วม":"ยืนยันตัวตนเพื่อเข้าร่วม");act.type="button";act.disabled=t.status!=="open";act.onclick=()=>token?participation(c,t):$("verifyDialog").showModal();foot.append(act);c.append(foot);
+if(admin){const tools=node("div","admin-topic-controls");for(const [key,label] of [["allow_comments","ความคิดเห็น"],["allow_votes","โหวต"]]){const b=node("button","text-button",label+(t[key]?" · เปิด":" · ปิด"));b.type="button";b.onclick=async()=>{const {error}=await db.from("stage_topics").update({[key]:!t[key]}).eq("id",t.id);if(error)alert("บันทึกไม่สำเร็จ");else load();};tools.append(b);}const close=node("button","text-button",t.status==="open"?"ปิดหัวข้อ":"เปิดหัวข้อ");close.type="button";close.onclick=async()=>{const {error}=await db.from("stage_topics").update({status:t.status==="open"?"closed":"open"}).eq("id",t.id);if(error)alert("บันทึกไม่สำเร็จ");else load();};tools.append(close);const n=node("input","");n.type="number";n.min=1;n.max=100;n.value=t.max_votes_per_student||1;const save=node("button","text-button","บันทึกจำนวนโหวต");save.type="button";save.onclick=async()=>{const v=Number(n.value);if(!Number.isInteger(v)||v<1||v>100)return alert("กำหนดได้ 1–100 ครั้ง");const {error}=await db.from("stage_topics").update({max_votes_per_student:v}).eq("id",t.id);if(error)alert("บันทึกไม่สำเร็จ");else load();};tools.append(n,save);c.append(tools);}list.append(c);});}
+async function refreshAdmin(){admin=await isAdmin();$("adminPanel").hidden=!admin;$("openAdminLogin").textContent=admin?"แอดมินออนไลน์":"เข้าสู่ระบบแอดมิน ↗";await load();}
+$("memberSignIn").onclick=async()=>{const num=$("studentNumber").value.trim();$("verifyError").textContent="";if(!/^\d{5}$/.test(num)){$("verifyError").textContent="กรุณากรอกเลขประจำตัว 5 หลัก";return;}try{const x=await api("login",{student_number:num});token=x.token;localStorage.setItem(STORE,token);status();$("verifyDialog").close();await load();}catch(e){$("verifyError").textContent=e.message==="too_many_attempts"?"ลองหลายครั้งเกินไป กรุณารอ 30 นาที":"ไม่พบข้อมูลที่ตรงกัน กรุณาตรวจสอบเลขประจำตัว";}};
+$("studentNumber").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);
+$("memberSignOut").onclick=async()=>{try{await api("logout");}catch{}token="";localStorage.removeItem(STORE);status();await load();};
+$("openAdminLogin").onclick=async()=>{if(await isAdmin()){$("adminPanel").scrollIntoView({behavior:"smooth"});return;}$("adminDialog").showModal();};
+$("adminSignIn").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error||!(await isAdmin())){await db.auth.signOut();$("adminError").textContent="เข้าสู่ระบบไม่สำเร็จหรือไม่มีสิทธิ์แอดมิน";return;}$("adminDialog").close();await refreshAdmin();};
+$("adminSignOut").onclick=async()=>{await db.auth.signOut();await refreshAdmin();};
+$("topicType").onchange=()=>{const yes=$("topicType").value==="poll";$("pollOptions").hidden=!yes;$("pollOptionsLabel").hidden=!yes;};
+$("topicForm").onsubmit=async e=>{e.preventDefault();topicError.textContent="";if(!(await isAdmin()))return;const type=$("topicType").value,opts=$("pollOptions").value.split("\n").map(x=>x.trim()).filter(Boolean),max=Number($("maxVotes").value);if(type==="poll"&&opts.length<2){topicError.textContent="แบบโหวตต้องมีอย่างน้อย 2 ตัวเลือก";return;}if(!Number.isInteger(max)||max<1||max>100){topicError.textContent="จำนวนโหวตต้องอยู่ระหว่าง 1–100";return;}const {data:{user}}=await db.auth.getUser();const {error}=await db.from("stage_topics").insert({title:$("topicTitle").value.trim(),description:$("topicDescription").value.trim(),topic_type:type,poll_options:type==="poll"?opts:[],status:$("topicStatus").value,created_by:user.id,allow_comments:$("allowComments").value==="true",allow_votes:$("allowVotes").value==="true",max_votes_per_student:max});if(error){topicError.textContent="บันทึกหัวข้อไม่สำเร็จ";return;}e.target.reset();$("pollOptions").hidden=true;$("pollOptionsLabel").hidden=true;await load();};
+status();await refreshAdmin();db.auth.onAuthStateChange(()=>setTimeout(refreshAdmin,0));
 });
