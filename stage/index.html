@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f0e8"><meta name="description" content="Stage — ขั้นตอนการดำเนินงาน 4 ขั้นตอนของ ClassVerse M.4/11">
+<title>๕. Stage — ClassVerse M.4/11</title>
+<link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/version.css"><link rel="stylesheet" href="./stage.css">
+<script src="../assets/js/version.js" defer></script><script src="./stage.js" defer></script>
+</head>
+<body>
+<header class="stage-header"><a class="brand" href="../"><span class="brand__mark">11</span><span class="brand__name">CLASSVERSE<small>M.4/11 · CLASSROOM PORTAL</small></span></a><a class="back-link" href="../">← กลับหน้าหลัก</a></header>
+<main class="stage-main">
+<section class="intro"><p class="eyebrow">SECTION 05 · WORKFLOW</p><p class="section-number">๕.</p><h1>Stage<span>.</span></h1><p>ลำดับการดำเนินงาน 4 ขั้นตอน ออกแบบตามภาพร่างที่กำหนด</p></section>
+<section class="workflow" aria-label="ขั้นตอนการดำเนินงาน">
+<div class="step-list" role="tablist" aria-label="เลือกขั้นตอน">
+<button class="step is-active" type="button" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" data-step="0"><span>01</span><strong>Login</strong><small>เข้าสู่ระบบ</small></button>
+<button class="step" type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" data-step="1"><span>02</span><strong>Stage 02</strong><small>ขั้นตอนที่สอง</small></button>
+<button class="step" type="button" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" data-step="2"><span>03</span><strong>Stage 03</strong><small>ขั้นตอนที่สาม</small></button>
+<button class="step" type="button" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-4" data-step="3"><span>04</span><strong>Stage 04</strong><small>ขั้นตอนสุดท้าย</small></button>
+</div>
+<div class="stage-panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+<div class="panel-kicker">STEP 01 / ACCESS</div><h2>เข้าสู่ระบบ</h2><p class="panel-copy">เริ่มต้นด้วยการเข้าสู่ระบบ ก่อนดำเนินการในขั้นตอนถัดไป</p>
+<form id="loginPreview" class="login-form">
+<label for="account">ชื่อผู้ใช้</label><input id="account" name="account" autocomplete="username" placeholder="กรอกชื่อผู้ใช้" required>
+<label for="passcode">รหัสผ่าน</label><input id="passcode" name="passcode" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
+<p class="prototype-note">แบบฟอร์มนี้เป็นตัวอย่างหน้าจอเท่านั้น ยังไม่ได้เชื่อมระบบยืนยันตัวตน</p>
+<button class="primary-button" type="submit">ตรวจสอบข้อมูล <span>↗</span></button><p class="form-feedback" id="loginFeedback" aria-live="polite"></p>
+</form></div>
+<div class="stage-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden><div class="panel-kicker">STEP 02 / CONTINUE</div><h2>ขั้นตอนที่สอง</h2><p class="panel-copy">พื้นที่สำหรับการดำเนินการตามรายละเอียดในภาพร่างขั้นตอนที่ ๒</p><div class="placeholder-card"><span>02</span><p>ส่วนควบคุมและรายละเอียดของขั้นตอนที่ ๒</p></div></div>
+<div class="stage-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden><div class="panel-kicker">STEP 03 / REVIEW</div><h2>ขั้นตอนที่สาม</h2><p class="panel-copy">พื้นที่สำหรับแสดงข้อมูลและตัวเลือกตามภาพร่างขั้นตอนที่ ๓</p><div class="placeholder-card"><span>03</span><p>ส่วนแสดงข้อมูลและการดำเนินการขั้นตอนที่ ๓</p></div></div>
+<div class="stage-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden><div class="panel-kicker">STEP 04 / COMPLETE</div><h2>ขั้นตอนสุดท้าย</h2><p class="panel-copy">พื้นที่สำหรับสรุปผลหรือแสดงรายละเอียดเมื่อดำเนินการครบทั้ง ๔ ขั้นตอน</p><div class="placeholder-card"><span>04</span><p>สรุปผลการดำเนินงาน</p></div></div>
+<div class="panel-actions"><button id="previousStep" class="secondary-button" type="button" disabled>← ก่อนหน้า</button><button id="nextStep" class="primary-button" type="button">ถัดไป <span>→</span></button></div>
+</section>
+<p class="source-note">หมายเหตุ: ชื่อและรายละเอียดของขั้นตอนที่ ๒–๔ ยังเป็นข้อความกำกับชั่วคราว เนื่องจากภาพร่างไม่ได้ระบุชื่อฟังก์ชันไว้อย่างชัดเจน</p>
+</main>
+</body></html>
