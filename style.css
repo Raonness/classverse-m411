@@ -207,3 +207,10 @@ label:has(input:focus), label:has(textarea:focus), label:has(select:focus) {
 .service-card--customize .service-card__index { color: #718064; }
 .service-card--customize .service-card__link { color: #40513a; border-color: #cbd0c1; }
 .service-card--customize .service-status i { background: #718064; }
+
+
+/* Section 05 — Stage workflow */
+.service-card--stage { grid-column: 1 / -1; min-height: 220px; background: #e5e9e1; border-color: #c8d1c5; }
+.service-card--stage .service-card__index { color: #637c65; }
+.service-card--stage .service-card__link { color: #34553e; border-color: #c8d1c5; }
+.service-card--stage .service-status i { background: #63876a; }
